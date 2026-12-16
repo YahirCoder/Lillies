@@ -34,28 +34,28 @@ function initPalettes() {
     const s = i / (SHADE_STEPS - 1);
     const bright = Math.pow(s, 1.35);
 
-    // Pétalos principales
-    const pr = Math.round(92 + s * 135 + bright * 28);
-    const pg = Math.round(58 + s * 130 + bright * 58);
-    const pb = Math.round(68 + s * 126 + bright * 54);
+    // Pétalos principales (rosa lirio: magenta suave en sombras, rosa pétalo en luces)
+    const pr = Math.round(120 + s * 115 + bright * 20);
+    const pg = Math.round(28 + s * 86 + bright * 46);
+    const pb = Math.round(74 + s * 98 + bright * 38);
     PALETTE[1].push(`rgb(${Math.min(255, pr)},${Math.min(255, pg)},${Math.min(255, pb)})`);
 
-    // Garganta / profundidad central
-    const tr = Math.round(68 + s * 125 + bright * 30);
-    const tg = Math.round(38 + s * 95 + bright * 45);
-    const tb = Math.round(48 + s * 98 + bright * 44);
+    // Garganta / profundidad central (rosa profundo / fucsia)
+    const tr = Math.round(88 + s * 124 + bright * 24);
+    const tg = Math.round(14 + s * 50 + bright * 34);
+    const tb = Math.round(48 + s * 78 + bright * 32);
     PALETTE[2].push(`rgb(${Math.min(255, tr)},${Math.min(255, tg)},${Math.min(255, tb)})`);
 
-    // Estambres y anteras
-    const sr = Math.round(145 + s * 110);
-    const sg = Math.round(115 + s * 120);
-    const sb = Math.round(110 + s * 105);
+    // Estambres y anteras (dorado cálido / crema suave)
+    const sr = Math.round(178 + s * 77);
+    const sg = Math.round(115 + s * 98);
+    const sb = Math.round(82 + s * 86);
     PALETTE[3].push(`rgb(${Math.min(255, sr)},${Math.min(255, sg)},${Math.min(255, sb)})`);
 
-    // Tallos y hojas oscuros
-    const lr = Math.round(40 + s * 56);
-    const lg = Math.round(38 + s * 58);
-    const lb = Math.round(44 + s * 54);
+    // Tallos y hojas (verde botánico oscuro)
+    const lr = Math.round(28 + s * 42);
+    const lg = Math.round(52 + s * 68);
+    const lb = Math.round(38 + s * 46);
     PALETTE[4].push(`rgb(${lr},${lg},${lb})`);
   }
 }
@@ -371,7 +371,7 @@ const LILIES = [
     tiltX: 0.48,
     tiltY: 0.35,
     tiltZ: 0.44,
-    delay: 1.2,
+    delay: 0.9,
     phase: 1.9,
   },
   {
@@ -382,7 +382,7 @@ const LILIES = [
     tiltX: 0.62,
     tiltY: 0.12,
     tiltZ: 0.14,
-    delay: 2.3,
+    delay: 1.7,
     phase: 3.4,
   },
 ];
@@ -427,7 +427,7 @@ function render(now) {
 
   for (const lily of LILIES) {
     const localT = Math.max(0, elapsed - lily.delay);
-    const rawBloom = Math.min(1, localT / 9.5);
+    const rawBloom = Math.min(1, localT / 6.8);
     const eased = easeInOutSine(rawBloom);
     const breathe = rawBloom >= 1 ? Math.sin(elapsed * 0.9 + lily.phase) * 0.025 : 0;
     const bloom = Math.max(0, Math.min(1.06, eased + breathe));
@@ -435,7 +435,7 @@ function render(now) {
     renderLily(lily, bloom, elapsed, camRot);
   }
 
-  if (elapsed > 8.5) {
+  if (elapsed > 6.2) {
     dedication.classList.add("visible");
   }
 
