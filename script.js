@@ -369,7 +369,6 @@ function renderLily(cfg, bloom, time, camRot) {
 // Composición del ramo (3 lirios inspirados en la disposición de las imágenes)
 const LILIES = [
   {
-    // Lirio principal superior derecho
     ox: 0.44,
     oy: 0.22,
     oz: 0.04,
@@ -377,11 +376,10 @@ const LILIES = [
     tiltX: 0.44,
     tiltY: -0.25,
     tiltZ: -0.24,
-    delay: 0.0,
+    delay: 0.0, // Empieza de inmediato
     phase: 0.0,
   },
   {
-    // Lirio izquierdo inclinado
     ox: -0.58,
     oy: 0.02,
     oz: 0.18,
@@ -389,11 +387,10 @@ const LILIES = [
     tiltX: 0.48,
     tiltY: 0.35,
     tiltZ: 0.44,
-    delay: 0.6,
+    delay: 1.2, // Antes: 0.6
     phase: 1.9,
   },
   {
-    // Tercer lirio frontal inferior para volumen
     ox: -0.06,
     oy: -0.38,
     oz: 0.32,
@@ -401,7 +398,7 @@ const LILIES = [
     tiltX: 0.62,
     tiltY: 0.12,
     tiltZ: 0.14,
-    delay: 1.15,
+    delay: 2.3, // Antes: 1.15
     phase: 3.4,
   },
 ];
@@ -426,8 +423,8 @@ window.addEventListener("click", () => {
   dedication.classList.remove("visible");
 });
 
-function easeOutCubic(x) {
-  return 1 - Math.pow(1 - x, 3);
+function easeInOutSine(x) {
+  return -(Math.cos(Math.PI * x) - 1) / 2;
 }
 
 function render(now) {
@@ -450,42 +447,17 @@ function render(now) {
   // Dibujar cada lirio con apertura progresiva escalonada
   for (const lily of LILIES) {
     const localT = Math.max(0, elapsed - lily.delay);
-    const rawBloom = Math.min(1, localT / 5.2);
-    const eased = easeOutCubic(rawBloom);
+    const rawBloom = Math.min(1, localT / 9.5); // Duración de apertura (antes: 5.2)
+    const eased = easeInOutSine(rawBloom);
     // Respiración ligera una vez abierto
-    const breathe = rawBloom >= 1 ? Math.sin(elapsed * 1.1 + lily.phase) * 0.025 : 0;
+    const breathe = rawBloom >= 1 ? Math.sin(elapsed * 0.9 + lily.phase) * 0.025 : 0;
     const bloom = Math.max(0, Math.min(1.06, eased + breathe));
 
     renderLily(lily, bloom, elapsed, camRot);
   }
 
-  if (elapsed > 5.0) {
+  if (elapsed > 8.5) { // Antes: 5.0
     dedication.classList.add("visible");
   }
-
-  // Pintado en canvas agrupando cambios de color para máximo rendimiento
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  let lastColor = "";
-  for (let y = 0; y < ROWS; y++) {
-    const py = y * cellH;
-    const rowOffset = y * COLS;
-
-    for (let x = 0; x < COLS; x++) {
-      const idx = rowOffset + x;
-      const cIdx = charBuf[idx];
-      if (cIdx === 0) continue;
-
-      const color = PALETTE[typeBuf[idx]][shadeBuf[idx]];
-      if (color !== lastColor) {
-        ctx.fillStyle = color;
-        lastColor = color;
-      }
-      ctx.fillText(RAMP[cIdx], x * cellW, py);
-    }
-  }
-
-  requestAnimationFrame(render);
-}
 
 requestAnimationFrame(render);
