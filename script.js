@@ -6,15 +6,15 @@ const dedication = document.getElementById("dedication");
 const RAMP = " .:-=+*#%@";
 const RAMP_LEN = RAMP.length;
 
-// Resolución de la rejilla ASCII (alta densidad para un acabado detallado)
+// Resolución de la rejilla ASCII
 const COLS = 164;
 const ROWS = 78;
 const TOTAL_CELLS = COLS * ROWS;
 
 const CAM_DIST = 4.6;
-const CHAR_ASPECT = 0.58; // Relación ancho/alto típica de fuente monoespaciada
+const CHAR_ASPECT = 0.58;
 
-// Buffers reutilizables (evitan garbage collection por cuadro)
+// Buffers reutilizables
 const zBuf = new Float32Array(TOTAL_CELLS);
 const charBuf = new Uint8Array(TOTAL_CELLS);
 const shadeBuf = new Uint8Array(TOTAL_CELLS);
@@ -23,10 +23,10 @@ const typeBuf = new Uint8Array(TOTAL_CELLS); // 1: pétalo, 2: garganta, 3: esta
 // Paleta precalculada (32 niveles de brillo por cada tipo de parte)
 const SHADE_STEPS = 32;
 const PALETTE = {
-  1: [], // Pétalos: rosa polvoriento -> perla/blanco brillante
-  2: [], // Base/interior del pétalo: tono vino/rosa más profundo
-  3: [], // Estambres: blanco cálido / crema
-  4: [], // Tallos y hojas: gris violáceo / oliva muy tenue
+  1: [],
+  2: [],
+  3: [],
+  4: [],
 };
 
 function initPalettes() {
@@ -52,7 +52,7 @@ function initPalettes() {
     const sb = Math.round(110 + s * 105);
     PALETTE[3].push(`rgb(${Math.min(255, sr)},${Math.min(255, sg)},${Math.min(255, sb)})`);
 
-    // Tallos y hojas oscuros (atmosféricos)
+    // Tallos y hojas oscuros
     const lr = Math.round(40 + s * 56);
     const lg = Math.round(38 + s * 58);
     const lb = Math.round(44 + s * 54);
@@ -124,7 +124,7 @@ function matMul(A, B) {
   ];
 }
 
-// Luz direccional principal (arriba-frente-izquierda) + luz de relleno sutil
+// Luz direccional principal + luz de relleno sutil
 const L1 = { x: -0.32, y: 0.58, z: 0.75 };
 const L2 = { x: 0.55, y: -0.2, z: 0.81 };
 
@@ -144,7 +144,6 @@ function plotPoint(wx, wy, wz, nx, ny, nz, partType, accent = 1.0) {
 
   zBuf[idx] = invZ;
 
-  // Iluminación de doble cara para que tanto el interior como el revés del pétalo sombreen bien
   const nLen = Math.hypot(nx, ny, nz) || 1;
   const unx = nx / nLen;
   const uny = ny / nLen;
@@ -153,7 +152,6 @@ function plotPoint(wx, wy, wz, nx, ny, nz, partType, accent = 1.0) {
   const d1 = Math.abs(unx * L1.x + uny * L1.y + unz * L1.z);
   const d2 = Math.max(0, unx * L2.x + uny * L2.y + unz * L2.z);
 
-  // Atenuación suave por profundidad
   const depthFade = Math.max(0.55, Math.min(1.15, (invZ * CAM_DIST) ** 1.2));
   const rawShade = (0.14 + d1 * 0.74 + d2 * 0.24) * accent * depthFade;
   const shade = Math.max(0.06, Math.min(1, rawShade));
@@ -163,15 +161,13 @@ function plotPoint(wx, wy, wz, nx, ny, nz, partType, accent = 1.0) {
   typeBuf[idx] = partType;
 }
 
-// Renderiza un lirio completo (6 tépalos + estambres + pistilo + tallo + hojas)
+// Renderiza un lirio completo
 function renderLily(cfg, bloom, time, camRot) {
   const { ox, oy, oz, scale, tiltX, tiltY, tiltZ, phase } = cfg;
 
-  // Balanceo suave con brisa
   const swayZ = Math.sin(time * 0.95 + phase) * 0.045;
   const swayX = Math.cos(time * 0.7 + phase) * 0.03;
 
-  // Matriz de orientación global de la flor
   const flowerRot = matMul(
     camRot,
     matMul(
@@ -180,7 +176,6 @@ function renderLily(cfg, bloom, time, camRot) {
     )
   );
 
-  // Posición base rotada por cámara
   const baseX = camRot[0] * ox + camRot[1] * oy + camRot[2] * oz;
   const baseY = camRot[3] * ox + camRot[4] * oy + camRot[5] * oz;
   const baseZ = camRot[6] * ox + camRot[7] * oy + camRot[8] * oz;
@@ -189,7 +184,7 @@ function renderLily(cfg, bloom, time, camRot) {
   const N_U = 64;
   const N_V = 26;
 
-  // 1) Pétalos (3 exteriores + 3 interiores alternados)
+  // 1) Pétalos
   for (let p = 0; p < PETALS; p++) {
     const isOuter = p % 2 === 0;
     const petalAngle = (p * Math.PI * 2) / PETALS + (isOuter ? 0 : 0.04);
@@ -200,14 +195,12 @@ function renderLily(cfg, bloom, time, camRot) {
     const du = 1 / N_U;
     const ds = petalLen * du;
 
-    // Curva del eje central del pétalo por integración de tangente
     let cy = 0;
     let cz = (isOuter ? 0.055 : 0.035) * scale;
 
     for (let i = 0; i <= N_U; i++) {
       const u = i * du;
 
-      // Ángulo cerrado (capullo puntiagudo) vs abierto (trompeta con puntas recurvadas)
       const thetaClosed = 0.44 - 0.92 * u;
       const thetaOpen =
         (isOuter ? 0.48 : 0.35) +
@@ -222,34 +215,27 @@ function renderLily(cfg, bloom, time, camRot) {
         cz += sinT * ds;
       }
 
-      // Perfil botánico del pétalo de lirio (ancho en el tercio medio, punta fina)
       const profile = Math.pow(Math.sin(u * Math.PI), 0.72) * (1.16 - 0.42 * u);
       const halfW = Math.max(0.004, maxHalfW * profile);
 
-      // Sombreado ligeramente más profundo hacia la garganta de la flor
       const throatFactor = 0.52 + 0.58 * Math.pow(u, 0.55);
       const partType = u < 0.24 ? 2 : 1;
 
       for (let j = 0; j <= N_V; j++) {
-        const v = (j / N_V) * 2 - 1; // -1 a 1
+        const v = (j / N_V) * 2 - 1;
         const px = v * halfW;
 
-        // Curvatura transversal + nervadura central sutil + onda delicada en bordes
         const ruffle = Math.sin(u * 13 + p) * 0.022 * bloom * v * v;
         const cup = (0.16 * (1 - v * v) - 0.045 * Math.abs(v) + ruffle) * halfW;
-
-        // Derivada respecto a v para obtener normal 3D real
         const dCupDv = (-0.32 * v - 0.045 * Math.sign(v) + ruffle * 2) * halfW;
 
         const py = cy - cup * sinT;
         const pz = cz + cup * cosT;
 
-        // Normal local aproximada (dP/dv × tangente)
         const lnx = -dCupDv;
         const lny = -halfW * sinT;
         const lnz = halfW * cosT;
 
-        // Transformación a espacio mundo
         const wx = baseX + M[0] * px + M[1] * py + M[2] * pz;
         const wy = baseY + M[3] * px + M[4] * py + M[5] * pz;
         const wz = baseZ + M[6] * px + M[7] * py + M[8] * pz;
@@ -258,14 +244,13 @@ function renderLily(cfg, bloom, time, camRot) {
         const ny = M[3] * lnx + M[4] * lny + M[5] * lnz;
         const nz = M[6] * lnx + M[7] * lny + M[8] * lnz;
 
-        // Realce sutil cerca de la nervadura central
         const midribGlow = 1.0 + 0.14 * (1 - Math.abs(v));
         plotPoint(wx, wy, wz, nx, ny, nz, partType, throatFactor * midribGlow);
       }
     }
   }
 
-  // 2) Estambres centrales (visibles conforme la flor se abre)
+  // 2) Estambres centrales
   if (bloom > 0.12) {
     const stamenCount = 6;
     const sLen = 0.72 * scale * (0.35 + 0.65 * bloom);
@@ -288,7 +273,6 @@ function renderLily(cfg, bloom, time, camRot) {
         const isAnther = u > 0.86;
         plotPoint(wx, wy, wz, 0.2, 0.5, 0.85, 3, isAnther ? 1.25 : 0.72);
 
-        // Antera ligeramente más gruesa en la punta
         if (isAnther) {
           plotPoint(wx + 0.015, wy, wz, 0.3, 0.6, 0.8, 3, 1.2);
           plotPoint(wx - 0.015, wy, wz, -0.3, 0.6, 0.8, 3, 1.15);
@@ -297,7 +281,7 @@ function renderLily(cfg, bloom, time, camRot) {
     }
   }
 
-  // 3) Tallo curvo conectado desde la base de la flor hacia el fondo
+  // 3) Tallo curvo
   const stemEnd = {
     x: ox * 0.28,
     y: -1.85,
@@ -331,7 +315,7 @@ function renderLily(cfg, bloom, time, camRot) {
     }
   }
 
-  // 4) Hojas lanceoladas saliendo del tallo
+  // 4) Hojas lanceoladas
   const leafConfigs = [
     { tPos: 0.34, dir: 1, len: 0.72 * scale },
     { tPos: 0.56, dir: -1, len: 0.66 * scale },
@@ -366,7 +350,7 @@ function renderLily(cfg, bloom, time, camRot) {
   }
 }
 
-// Composición del ramo (3 lirios inspirados en la disposición de las imágenes)
+// Composición del ramo con apertura escalonada más lenta
 const LILIES = [
   {
     ox: 0.44,
@@ -376,7 +360,7 @@ const LILIES = [
     tiltX: 0.44,
     tiltY: -0.25,
     tiltZ: -0.24,
-    delay: 0.0, // Empieza de inmediato
+    delay: 0.0,
     phase: 0.0,
   },
   {
@@ -387,7 +371,7 @@ const LILIES = [
     tiltX: 0.48,
     tiltY: 0.35,
     tiltZ: 0.44,
-    delay: 1.2, // Antes: 0.6
+    delay: 1.2,
     phase: 1.9,
   },
   {
@@ -398,7 +382,7 @@ const LILIES = [
     tiltX: 0.62,
     tiltY: 0.12,
     tiltZ: 0.14,
-    delay: 2.3, // Antes: 1.15
+    delay: 2.3,
     phase: 3.4,
   },
 ];
@@ -430,34 +414,54 @@ function easeInOutSine(x) {
 function render(now) {
   const elapsed = (now - startTime) / 1000;
 
-  // Suavizado del parallax
   currYaw += (targetYaw - currYaw) * 0.06;
   currPitch += (targetPitch - currPitch) * 0.06;
 
-  // Rotación ambiental muy sutil + parallax
   const camRot = matMul(
     rotXMat(currPitch + Math.sin(elapsed * 0.35) * 0.03),
     rotYMat(currYaw + Math.sin(elapsed * 0.28) * 0.07)
   );
 
-  // Limpiar buffers
   zBuf.fill(0);
   charBuf.fill(0);
 
-  // Dibujar cada lirio con apertura progresiva escalonada
   for (const lily of LILIES) {
     const localT = Math.max(0, elapsed - lily.delay);
-    const rawBloom = Math.min(1, localT / 9.5); // Duración de apertura (antes: 5.2)
+    const rawBloom = Math.min(1, localT / 9.5);
     const eased = easeInOutSine(rawBloom);
-    // Respiración ligera una vez abierto
     const breathe = rawBloom >= 1 ? Math.sin(elapsed * 0.9 + lily.phase) * 0.025 : 0;
     const bloom = Math.max(0, Math.min(1.06, eased + breathe));
 
     renderLily(lily, bloom, elapsed, camRot);
   }
 
-  if (elapsed > 8.5) { // Antes: 5.0
+  if (elapsed > 8.5) {
     dedication.classList.add("visible");
   }
+
+  // Pintado en canvas
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let lastColor = "";
+  for (let y = 0; y < ROWS; y++) {
+    const py = y * cellH;
+    const rowOffset = y * COLS;
+
+    for (let x = 0; x < COLS; x++) {
+      const idx = rowOffset + x;
+      const cIdx = charBuf[idx];
+      if (cIdx === 0) continue;
+
+      const color = PALETTE[typeBuf[idx]][shadeBuf[idx]];
+      if (color !== lastColor) {
+        ctx.fillStyle = color;
+        lastColor = color;
+      }
+      ctx.fillText(RAMP[cIdx], x * cellW, py);
+    }
+  }
+
+  requestAnimationFrame(render);
+}
 
 requestAnimationFrame(render);
