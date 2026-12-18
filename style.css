@@ -15,18 +15,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- Vista Almanaque 2D ---------- */
+/* ---------- Vista Tarjetas ---------- */
 
 .almanac-view {
   position: relative;
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  padding: clamp(28px, 5vh, 56px) clamp(18px, 4vw, 48px) 48px;
+  padding: clamp(32px, 6vh, 64px) clamp(18px, 4vw, 48px) 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: radial-gradient(circle at 50% 25%, #160f1d 0%, #09070c 72%);
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #160f1d 0%, #09070c 72%);
   transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
@@ -40,50 +41,24 @@ body {
 
 .almanac-header {
   text-align: center;
-  max-width: 620px;
-  margin-bottom: clamp(24px, 4vh, 42px);
-}
-
-.almanac-kicker {
-  font-size: 11px;
-  letter-spacing: 0.28em;
-  color: rgba(243, 215, 222, 0.48);
-  margin-bottom: 10px;
+  max-width: 680px;
+  margin-bottom: clamp(28px, 5vh, 46px);
 }
 
 .almanac-title {
-  font-size: clamp(24px, 3.6vw, 36px);
+  font-size: clamp(22px, 3.4vw, 34px);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: #fae6ec;
-  margin-bottom: 12px;
-}
-
-.almanac-intro {
-  font-size: clamp(12px, 1.4vw, 14px);
-  line-height: 1.65;
-  color: rgba(243, 215, 222, 0.68);
-  margin-bottom: 14px;
-}
-
-.almanac-count {
-  display: inline-block;
-  padding: 4px 12px;
-  border: 1px solid rgba(243, 215, 222, 0.16);
-  border-radius: 999px;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(243, 215, 222, 0.56);
 }
 
 .flower-grid {
   width: 100%;
-  max-width: 1060px;
+  max-width: 960px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 280px));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 272px));
   justify-content: center;
-  gap: 24px;
+  gap: 26px;
 }
 
 .flower-card {
@@ -95,12 +70,9 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px 22px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.03) 0%,
-    rgba(255, 255, 255, 0.012) 100%
-  );
+  gap: 12px;
+  padding: 20px 18px 22px;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%);
   border: 1px solid rgba(243, 215, 222, 0.14);
   border-radius: 18px;
   color: inherit;
@@ -120,32 +92,9 @@ body {
   transform: translateY(-6px);
   border-color: var(--card-accent);
   box-shadow:
-    0 16px 36px rgba(0, 0, 0, 0.48),
+    0 16px 36px rgba(0, 0, 0, 0.5),
     0 0 28px var(--card-glow);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.055) 0%,
-    rgba(255, 255, 255, 0.018) 100%
-  );
-}
-
-.card-meta {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(243, 215, 222, 0.48);
-  margin-bottom: 8px;
-}
-
-.card-badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(243, 215, 222, 0.16);
-  color: var(--card-accent);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.016) 100%);
 }
 
 .card-illustration {
@@ -153,55 +102,32 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 220px;
-  margin: 4px 0 10px;
+  height: 190px;
 }
 
-.flower-svg {
-  width: 185px;
-  height: 215px;
-  overflow: visible;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+.card-preview-canvas {
+  display: block;
+  filter: drop-shadow(0 0 8px var(--card-glow));
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
 }
 
-.flower-card:hover .flower-svg,
-.flower-card:focus-visible .flower-svg {
-  transform: scale(1.06) translateY(-2px);
-  filter: drop-shadow(0 0 18px var(--card-glow));
-}
-
-.card-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.flower-card:hover .card-preview-canvas,
+.flower-card:focus-visible .card-preview-canvas {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 14px var(--card-glow));
 }
 
 .card-name {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   color: #fbeaf0;
-}
-
-.card-latin {
-  font-size: 11px;
-  font-style: italic;
-  letter-spacing: 0.08em;
-  color: var(--card-accent);
-  opacity: 0.85;
-}
-
-.card-subtitle {
-  margin-top: 4px;
-  font-size: 11px;
-  line-height: 1.45;
-  color: rgba(243, 215, 222, 0.56);
 }
 
 /* ---------- Vista Escenario 3D ASCII ---------- */
 
 .stage {
+  --flower-accent: #f280b2;
   --flower-glow: rgba(242, 128, 178, 0.22);
 
   position: fixed;
@@ -229,21 +155,22 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   pointer-events: none;
   z-index: 10;
 }
 
 .stage-btn {
   pointer-events: auto;
-  padding: 7px 14px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
   background: rgba(18, 13, 22, 0.72);
   border: 1px solid rgba(243, 215, 222, 0.2);
   border-radius: 999px;
   color: rgba(246, 214, 223, 0.88);
   font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 15px;
   cursor: pointer;
   backdrop-filter: blur(6px);
   transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
@@ -252,16 +179,9 @@ body {
 .stage-btn:hover,
 .stage-btn:focus-visible {
   outline: none;
-  border-color: rgba(242, 128, 178, 0.7);
+  border-color: var(--flower-accent);
   background: rgba(32, 21, 38, 0.86);
   transform: translateY(-1px);
-}
-
-.stage-species {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(246, 214, 223, 0.48);
 }
 
 #ascii-canvas {
@@ -273,7 +193,7 @@ body {
 
 .dedication {
   position: fixed;
-  bottom: 34px;
+  bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
   font-size: clamp(12px, 1.4vw, 15px);
@@ -288,27 +208,4 @@ body {
 
 .dedication.visible {
   opacity: 1;
-}
-
-.hint {
-  position: fixed;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: rgba(246, 214, 223, 0.28);
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
-}
-
-@media (max-width: 560px) {
-  .stage-species {
-    display: none;
-  }
-
-  .hint {
-    font-size: 10px;
-  }
 }

@@ -4,9 +4,8 @@
   const RAMP = " .:-=+*#%@";
   const RAMP_LEN = RAMP.length;
 
-  const COLS = 164;
-  const ROWS = 78;
-  const TOTAL_CELLS = COLS * ROWS;
+  const DEFAULT_COLS = 164;
+  const DEFAULT_ROWS = 78;
 
   const CAM_DIST = 4.6;
   const CHAR_ASPECT = 0.58;
@@ -76,10 +75,17 @@
       this.ctx = canvas.getContext("2d");
       this.onFrame = options.onFrame || null;
 
-      this.zBuf = new Float32Array(TOTAL_CELLS);
-      this.charBuf = new Uint8Array(TOTAL_CELLS);
-      this.shadeBuf = new Uint8Array(TOTAL_CELLS);
-      this.typeBuf = new Uint8Array(TOTAL_CELLS);
+      this.cols = options.cols || DEFAULT_COLS;
+      this.rows = options.rows || DEFAULT_ROWS;
+      this.totalCells = this.cols * this.rows;
+      this.boxWidth = options.width || null;
+      this.boxHeight = options.height || null;
+      this.interactive = options.interactive !== false;
+
+      this.zBuf = new Float32Array(this.totalCells);
+      this.charBuf = new Uint8Array(this.totalCells);
+      this.shadeBuf = new Uint8Array(this.totalCells);
+      this.typeBuf = new Uint8Array(this.totalCells);
 
       this.cellW = 7;
       this.cellH = 12;
@@ -96,26 +102,29 @@
       this.rafId = null;
       this.isRunning = false;
 
-      this._handleResize = this.resize.bind(this);
-      this._handlePointerMove = this._onPointerMove.bind(this);
       this._loop = this._renderFrame.bind(this);
 
-      window.addEventListener("resize", this._handleResize);
-      window.addEventListener("pointermove", this._handlePointerMove);
+      if (this.interactive) {
+        this._handleResize = this.resize.bind(this);
+        this._handlePointerMove = this._onPointerMove.bind(this);
+        window.addEventListener("resize", this._handleResize);
+        window.addEventListener("pointermove", this._handlePointerMove);
+      }
+
       this.resize();
     }
 
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const availW = window.innerWidth * 0.96;
-      const availH = window.innerHeight * 0.88;
+      const availW = this.boxWidth || window.innerWidth * 0.96;
+      const availH = this.boxHeight || window.innerHeight * 0.88;
 
-      this.cellW = Math.min(availW / COLS, (availH / ROWS) * CHAR_ASPECT);
+      this.cellW = Math.min(availW / this.cols, (availH / this.rows) * CHAR_ASPECT);
       this.cellH = this.cellW / CHAR_ASPECT;
-      this.fontSize = Math.max(5.5, this.cellH * 0.96);
+      this.fontSize = Math.max(4.5, this.cellH * 0.96);
 
-      const cssW = Math.floor(COLS * this.cellW);
-      const cssH = Math.floor(ROWS * this.cellH);
+      const cssW = Math.floor(this.cols * this.cellW);
+      const cssH = Math.floor(this.rows * this.cellH);
 
       this.canvas.style.width = `${cssW}px`;
       this.canvas.style.height = `${cssH}px`;
@@ -148,23 +157,33 @@
       this.startTime = performance.now();
     }
 
-    start() {
+    start(initialElapsed = 0) {
       if (this.isRunning) return;
       this.isRunning = true;
       this.resize();
-      if (!this.startTime) {
-        this.startTime = performance.now();
-      }
+      this.startTime = performance.now() - initialElapsed * 1000;
       this.rafId = requestAnimationFrame(this._loop);
     }
 
-    stop() {
+    stop(clear = true) {
       this.isRunning = false;
       if (this.rafId !== null) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
       }
-      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      if (clear) {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+    }
+
+    renderStatic(elapsed = 8.5) {
+      if (!this.activeFlower) return;
+      this.resize();
+      const camRot = Math3D.matMul(
+        Math3D.rotXMat(0.02),
+        Math3D.rotYMat(0.04)
+      );
+      this._drawScene(elapsed, camRot);
     }
 
     plotPoint(wx, wy, wz, nx, ny, nz, partType, accent = 1.0) {
@@ -172,13 +191,13 @@
       if (depth <= 0.5) return;
 
       const invZ = 1 / depth;
-      const fov = COLS * 1.18;
-      const gx = Math.round(COLS * 0.5 + wx * fov * invZ);
-      const gy = Math.round(ROWS * 0.52 - wy * fov * CHAR_ASPECT * invZ);
+      const fov = this.cols * 1.18;
+      const gx = Math.round(this.cols * 0.5 + wx * fov * invZ);
+      const gy = Math.round(this.rows * 0.52 - wy * fov * CHAR_ASPECT * invZ);
 
-      if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return;
+      if (gx < 0 || gx >= this.cols || gy < 0 || gy >= this.rows) return;
 
-      const idx = gy * COLS + gx;
+      const idx = gy * this.cols + gx;
       if (invZ <= this.zBuf[idx]) return;
 
       this.zBuf[idx] = invZ;
@@ -200,6 +219,43 @@
       this.typeBuf[idx] = partType;
     }
 
+    _drawScene(elapsed, camRot) {
+      this.zBuf.fill(0);
+      this.charBuf.fill(0);
+
+      if (this.activeFlower) {
+        this.activeFlower.render3D(this, elapsed, camRot);
+        if (this.onFrame) {
+          this.onFrame(elapsed, this.activeFlower);
+        }
+      }
+
+      const { ctx, canvas, charBuf, typeBuf, shadeBuf, activePalette, cellW, cellH, cols, rows } = this;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!activePalette) return;
+
+      let lastColor = "";
+      for (let y = 0; y < rows; y++) {
+        const py = y * cellH;
+        const rowOffset = y * cols;
+
+        for (let x = 0; x < cols; x++) {
+          const idx = rowOffset + x;
+          const cIdx = charBuf[idx];
+          if (cIdx === 0) continue;
+
+          const partPalette = activePalette[typeBuf[idx]] || activePalette[1];
+          const color = partPalette[shadeBuf[idx]];
+          if (color !== lastColor) {
+            ctx.fillStyle = color;
+            lastColor = color;
+          }
+          ctx.fillText(RAMP[cIdx], x * cellW, py);
+        }
+      }
+    }
+
     _renderFrame(now) {
       if (!this.isRunning) return;
 
@@ -213,41 +269,7 @@
         Math3D.rotYMat(this.currYaw + Math.sin(elapsed * 0.28) * 0.07)
       );
 
-      this.zBuf.fill(0);
-      this.charBuf.fill(0);
-
-      if (this.activeFlower) {
-        this.activeFlower.render3D(this, elapsed, camRot);
-        if (this.onFrame) {
-          this.onFrame(elapsed, this.activeFlower);
-        }
-      }
-
-      const { ctx, canvas, charBuf, typeBuf, shadeBuf, activePalette, cellW, cellH } = this;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (activePalette) {
-        let lastColor = "";
-        for (let y = 0; y < ROWS; y++) {
-          const py = y * cellH;
-          const rowOffset = y * COLS;
-
-          for (let x = 0; x < COLS; x++) {
-            const idx = rowOffset + x;
-            const cIdx = charBuf[idx];
-            if (cIdx === 0) continue;
-
-            const partPalette = activePalette[typeBuf[idx]] || activePalette[1];
-            const color = partPalette[shadeBuf[idx]];
-            if (color !== lastColor) {
-              ctx.fillStyle = color;
-              lastColor = color;
-            }
-            ctx.fillText(RAMP[cIdx], x * cellW, py);
-          }
-        }
-      }
-
+      this._drawScene(elapsed, camRot);
       this.rafId = requestAnimationFrame(this._loop);
     }
   }

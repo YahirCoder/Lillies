@@ -6,14 +6,12 @@
 
   const almanacView = document.getElementById("almanac-view");
   const flowerGrid = document.getElementById("flower-grid");
-  const specimenCount = document.getElementById("specimen-count");
 
   const stageView = document.getElementById("stage-view");
   const canvas = document.getElementById("ascii-canvas");
   const dedication = document.getElementById("dedication");
   const backBtn = document.getElementById("back-btn");
   const replayBtn = document.getElementById("replay-btn");
-  const stageSpecies = document.getElementById("stage-species");
 
   const engine = new AsciiEngine(canvas, {
     onFrame(elapsed, flower) {
@@ -28,36 +26,54 @@
     const flowers = Registry.getAll();
     flowerGrid.innerHTML = "";
 
-    const totalLabel =
-      flowers.length === 1
-        ? "01 espécimen registrado"
-        : `${String(flowers.length).padStart(2, "0")} especímenes registrados`;
-    specimenCount.textContent = totalLabel;
-
     for (const flower of flowers) {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "flower-card";
       card.style.setProperty("--card-accent", flower.accentColor || "#f280b2");
       card.style.setProperty("--card-glow", flower.glowColor || "rgba(242, 128, 178, 0.22)");
-      card.setAttribute("aria-label", `Abrir animación 3D de ${flower.name}`);
+      card.setAttribute("aria-label", flower.name);
 
-      card.innerHTML = `
-        <span class="card-meta">
-          <span class="card-code">N.º ${flower.code || "01"}</span>
-          <span class="card-badge">2D → 3D</span>
-        </span>
-        <span class="card-illustration">
-          ${flower.svg2D}
-        </span>
-        <span class="card-info">
-          <strong class="card-name">${flower.name}</strong>
-          <em class="card-latin">${flower.latinName || ""}</em>
-          <span class="card-subtitle">${flower.subtitle || ""}</span>
-        </span>
-      `;
+      const illustration = document.createElement("span");
+      illustration.className = "card-illustration";
 
-      card.addEventListener("click", () => openFlower(flower));
+      const previewCanvas = document.createElement("canvas");
+      previewCanvas.className = "card-preview-canvas";
+      previewCanvas.setAttribute("aria-hidden", "true");
+      illustration.appendChild(previewCanvas);
+
+      const label = document.createElement("strong");
+      label.className = "card-name";
+      label.textContent = flower.name;
+
+      card.appendChild(illustration);
+      card.appendChild(label);
+
+      const previewEngine = new AsciiEngine(previewCanvas, {
+        cols: 58,
+        rows: 27,
+        width: 224,
+        height: 186,
+        interactive: false,
+      });
+      previewEngine.setFlower(flower);
+      previewEngine.renderStatic(8.5);
+
+      const startHoverPreview = () => previewEngine.start(8.5);
+      const stopHoverPreview = () => {
+        previewEngine.stop(false);
+        previewEngine.renderStatic(8.5);
+      };
+
+      card.addEventListener("pointerenter", startHoverPreview);
+      card.addEventListener("pointerleave", stopHoverPreview);
+      card.addEventListener("focus", startHoverPreview);
+      card.addEventListener("blur", stopHoverPreview);
+      card.addEventListener("click", () => {
+        stopHoverPreview();
+        openFlower(flower);
+      });
+
       flowerGrid.appendChild(card);
     }
   }
@@ -65,8 +81,8 @@
   function openFlower(flower) {
     if (!flower) return;
 
+    stageView.style.setProperty("--flower-accent", flower.accentColor || "#f280b2");
     stageView.style.setProperty("--flower-glow", flower.glowColor || "rgba(242, 128, 178, 0.22)");
-    stageSpecies.textContent = `${flower.code ? `N.º ${flower.code} · ` : ""}${flower.name}`;
     dedication.textContent = flower.dedication || "";
     dedication.classList.remove("visible");
 

@@ -3,16 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Almanaque Botánico · Flores ASCII</title>
+  <title>Florería Digital "La pelona hrthrhrh"</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Vista 1: Almanaque de especímenes 2D -->
-  <section id="almanac-view" class="almanac-view" aria-label="Almanaque de flores">
+  <!-- Vista 1: Selección de flores -->
+  <section id="almanac-view" class="almanac-view" aria-label="Florería Digital">
     <header class="almanac-header">
-      <p class="almanac-kicker">HERBARIO DIGITAL · ASCII 3D</p>
       <h1 class="almanac-title">Florería Digital "La pelona hrthrhrh"</h1>
-      <p id="specimen-count" class="almanac-count"></p>
     </header>
 
     <div id="flower-grid" class="flower-grid" role="list"></div>
@@ -21,26 +19,26 @@
   <!-- Vista 2: Escenario 3D ASCII -->
   <main id="stage-view" class="stage is-hidden" aria-hidden="true">
     <div class="stage-controls">
-      <button id="back-btn" type="button" class="stage-btn">
-        ← Almanaque
+      <button id="back-btn" type="button" class="stage-btn" aria-label="Volver" title="Volver">
+        ←
       </button>
-      <span id="stage-species" class="stage-species"></span>
-      <button id="replay-btn" type="button" class="stage-btn">
-        ↺ Florecer
+      <button id="replay-btn" type="button" class="stage-btn" aria-label="Florecer de nuevo" title="Florecer de nuevo">
+        ↺
       </button>
     </div>
 
     <canvas id="ascii-canvas" aria-label="Animación ASCII 3D de la flor seleccionada"></canvas>
     <p id="dedication" class="dedication"></p>
-    <span class="hint">Toca el lienzo para florecer de nuevo · Esc para volver</span>
   </main>
 
   <!-- Motor y registro modular (compatible con apertura local file:// y servidor) -->
   <script src="js/ascii-engine.js"></script>
   <script src="js/flower-registry.js"></script>
 
-  <!-- Especímenes del almanaque: agrega aquí nuevos archivos de flores -->
+  <!-- Especímenes: agrega aquí nuevos archivos de flores -->
   <script src="js/flowers/lilies.js"></script>
+  <script src="js/flowers/tulips.js"></script>
+  <script src="js/flowers/roses.js"></script>
 
   <!-- Controlador de interfaz -->
   <script src="js/almanac-ui.js"></script>
