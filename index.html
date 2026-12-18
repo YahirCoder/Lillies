@@ -3,17 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lirios ASCII</title>
+  <title>Almanaque Botánico · Flores ASCII</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="stage">
-    <canvas id="ascii-canvas" aria-label="Animación ASCII de lirios abriéndose"></canvas>
-    <p id="dedication" class="dedication">Lirios para mi Delirio.</p>
-    
-    <span class="hint"></span>
+  <!-- Vista 1: Almanaque de especímenes 2D -->
+  <section id="almanac-view" class="almanac-view" aria-label="Almanaque de flores">
+    <header class="almanac-header">
+      <p class="almanac-kicker">HERBARIO DIGITAL · ASCII 3D</p>
+      <h1 class="almanac-title">Florería Digital "La pelona hrthrhrh"</h1>
+      <p id="specimen-count" class="almanac-count"></p>
+    </header>
+
+    <div id="flower-grid" class="flower-grid" role="list"></div>
+  </section>
+
+  <!-- Vista 2: Escenario 3D ASCII -->
+  <main id="stage-view" class="stage is-hidden" aria-hidden="true">
+    <div class="stage-controls">
+      <button id="back-btn" type="button" class="stage-btn">
+        ← Almanaque
+      </button>
+      <span id="stage-species" class="stage-species"></span>
+      <button id="replay-btn" type="button" class="stage-btn">
+        ↺ Florecer
+      </button>
+    </div>
+
+    <canvas id="ascii-canvas" aria-label="Animación ASCII 3D de la flor seleccionada"></canvas>
+    <p id="dedication" class="dedication"></p>
+    <span class="hint">Toca el lienzo para florecer de nuevo · Esc para volver</span>
   </main>
 
-  <script src="script.js"></script>
+  <!-- Motor y registro modular (compatible con apertura local file:// y servidor) -->
+  <script src="js/ascii-engine.js"></script>
+  <script src="js/flower-registry.js"></script>
+
+  <!-- Especímenes del almanaque: agrega aquí nuevos archivos de flores -->
+  <script src="js/flowers/lilies.js"></script>
+
+  <!-- Controlador de interfaz -->
+  <script src="js/almanac-ui.js"></script>
 </body>
 </html>
