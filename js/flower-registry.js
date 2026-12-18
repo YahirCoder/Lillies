@@ -19,8 +19,9 @@
       return flower;
     },
 
-    getAll() {
-      return flowers.slice();
+    getAll(includeHidden = false) {
+      const list = flowers.slice();
+      return includeHidden ? list : list.filter((flower) => !flower.hidden);
     },
 
     getById(id) {

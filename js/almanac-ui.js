@@ -16,7 +16,7 @@
   const engine = new AsciiEngine(canvas, {
     onFrame(elapsed, flower) {
       const delay = flower.dedicationDelay ?? 6.2;
-      if (elapsed > delay && flower.dedication) {
+      if (elapsed > delay && flower.dedication && !flower.hideDedication) {
         dedication.classList.add("visible");
       }
     },
@@ -83,7 +83,7 @@
 
     stageView.style.setProperty("--flower-accent", flower.accentColor || "#f280b2");
     stageView.style.setProperty("--flower-glow", flower.glowColor || "rgba(242, 128, 178, 0.22)");
-    dedication.textContent = flower.dedication || "";
+    dedication.textContent = flower.hideDedication ? "" : (flower.dedication || "");
     dedication.classList.remove("visible");
 
     almanacView.classList.add("is-hidden");

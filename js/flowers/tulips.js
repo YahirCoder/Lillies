@@ -359,6 +359,7 @@
     subtitle: "Tres copas carmesí · hojas envainadoras",
     dedication: "Tulipanes para iluminar tus días.",
     dedicationDelay: 6.0,
+    hideDedication: true,
     accentColor: "#ff5c7a",
     glowColor: "rgba(255, 92, 122, 0.24)",
     palette: TULIP_PALETTE,
